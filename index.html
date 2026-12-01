@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6554d9">
+<meta name="description" content="保留纸笔乐趣的离线猜词桌游助手。两队独立使用，内置中文词库，支持秘密领码、计时和本队标记。">
+<title>密语桌边 · 纸笔猜词助手</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--surface:#fff;--ink:#25263d;--muted:#74768b;--line:#e8e9f1;--purple:#6554d9;--purple-dark:#5140bf;--purple-soft:#f0edff;--teal:#168575;--teal-soft:#e9f6f2;--coral:#c75b49;--coral-soft:#fff0eb;--shadow:0 10px 40px #34314d05;--radius:22px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 85% 0%,#eae7ff72,transparent 40%),var(--bg);font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.45}
+button,a,input,summary{outline-offset:5px}
+:focus-visible{outline:3px solid #9989f1}
+button{border:0}
+button svg{flex-shrink:0}
+button:hover:not(:disabled){filter:brightness(.975)}
+button:active:not(:disabled){transform:translateY(1px)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:0 auto;padding:0 36px}
+header{height:100px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{width:42px;height:42px;border-radius:13px;background:var(--purple);color:white;display:grid;place-items:center;box-shadow:0 5px 12px #6554d91c}
+.brandmark svg{width:25px;height:25px}
+.brand-name{font-weight:750;font-size:20px;letter-spacing:1px;line-height:1.3}
+.brand-caption{font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:12px 20px;border-radius:12px;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-size:14px;font-weight:650;line-height:1.5;min-height:45px;transition:background .15s,box-shadow .15s,transform .15s}
+.btn.primary{background:var(--purple);color:#fff;box-shadow:0 5px 12px #6554d916}
+.btn.secondary{background:var(--purple-soft);color:var(--purple-dark)}
+.btn.ghost{background:transparent;color:#626477;box-shadow:inset 0 0 0 1px var(--line)}
+.btn.text{background:transparent;color:var(--muted);padding:7px 10px;min-height:38px}
+.btn.light{background:white;color:var(--purple-dark)}
+.btn.danger{background:var(--coral);color:white}
+.btn.full{width:100%}
+.btn.small{font-size:14px;padding:9px 12px;min-height:40px}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--muted);background:#f3f3f8}
+.kicker{font-size:12px;font-weight:650;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:600;line-height:1.4;background:var(--purple-soft);color:var(--purple-dark);white-space:nowrap}
+.tag svg{width:13px;height:13px}
+.tag.teal{background:var(--teal-soft);color:var(--teal)}
+.tag.coral{background:var(--coral-soft);color:var(--coral)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;line-height:1.35;font-weight:750;letter-spacing:-.7px}
+h2{font-size:18px;font-weight:700;line-height:1.5}
+h3{font-size:16px;line-height:1.5}
+.muted{color:var(--muted);font-size:14px}
+.lead{color:var(--muted);font-size:14px;margin-top:10px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:20px 0 28px}
+.heading-title{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.round-pill{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:9px 16px;border-radius:100px;color:var(--muted);font-size:13px;white-space:nowrap}
+.round-pill strong{color:var(--purple);font-size:20px;font-variant-numeric:tabular-nums}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:22px;align-items:start}
+.main-column,.side-column{display:grid;gap:22px;min-width:0}
+.card-head{padding:22px 24px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-title{display:flex;align-items:center;gap:10px}
+.card-title>svg{color:var(--purple)}
+.words-body{padding:22px 24px 20px}
+.words-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.word-tile{min-width:0;min-height:136px;border:1px solid #e5e0fa;border-radius:15px;padding:13px 13px 17px;background:linear-gradient(145deg,#f5f2ff,#ede9ff);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.word-tile:nth-child(2){background:linear-gradient(145deg,#eef9f4,#e4f3ed);border-color:#d8eee5}
+.word-tile:nth-child(3){background:linear-gradient(145deg,#fff4ed,#fcece4);border-color:#f6e2d8}
+.word-tile:nth-child(4){background:linear-gradient(145deg,#eef4ff,#e6edfc);border-color:#dce5f8}
+.word-number{align-self:flex-start;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#ffffffa3;color:#66617f;font-size:12px;font-weight:700}
+.word-value{font-size:23px;font-weight:750;letter-spacing:1px;line-height:1.3;text-align:center;word-break:break-all;padding:8px 0}
+.word-back{height:57px;display:flex;align-items:center;gap:4px;color:#aaa0cb}
+.word-tile:nth-child(2) .word-back{color:#8ebdab}
+.word-tile:nth-child(3) .word-back{color:#cdb09d}
+.word-tile:nth-child(4) .word-back{color:#9caed1}
+.word-back i{display:block;width:6px;height:6px;border-radius:100%;background:currentColor;opacity:.65}
+.word-note{margin-top:15px;display:flex;align-items:center;justify-content:center;gap:6px;color:#8a8b9b;font-size:12px;text-align:center}
+.word-note svg{width:14px;height:14px;flex-shrink:0}
+.workflow{padding:24px}
+.steps{display:flex;align-items:center;gap:8px;margin-bottom:25px}
+.step{font-size:12px;font-weight:600;color:#a0a0b0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.step b{width:21px;height:21px;border:1px solid #dedee9;border-radius:50%;font-size:11px;display:grid;place-items:center}
+.step.active{color:var(--purple)}
+.step.active b{background:var(--purple);border-color:var(--purple);color:white}
+.step.done{color:var(--teal)}
+.step.done b{border-color:#c9e8de;background:var(--teal-soft)}
+.step-line{height:1px;background:var(--line);flex:1;min-width:8px}
+.action-title{font-size:23px;letter-spacing:-.4px}
+.action-copy{font-size:14px;color:var(--muted);margin-top:8px;max-width:470px;line-height:1.85}
+.action-footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.action-icon{width:46px;height:46px;background:var(--purple-soft);border-radius:14px;display:grid;place-items:center;color:var(--purple);margin-bottom:17px}
+.action-icon svg{width:24px;height:24px}
+.safe-hint{margin-top:18px;font-size:12px;color:#9292a3;display:flex;align-items:center;gap:6px}
+.safe-hint svg{width:14px;height:14px}
+.timer-card{padding:23px}
+.timer-head{display:flex;align-items:center;justify-content:space-between}
+.timer-head svg{color:#9191a6}
+.timer-display{font-size:56px;letter-spacing:-3px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3;text-align:center;margin:24px 0 14px}
+.timer-display.elapsed{color:var(--coral)}
+.timer-presets{display:flex;gap:7px;justify-content:center;margin-bottom:22px}
+.preset{padding:6px 12px;border-radius:8px;background:#f5f5f9;color:var(--muted);font-size:12px;min-height:33px}
+.preset.selected{background:var(--purple-soft);color:var(--purple-dark);box-shadow:inset 0 0 0 1px #dcd5fd}
+.timer-buttons{display:flex;gap:8px}
+.timer-buttons .btn{flex:1}
+.timer-buttons .icon-btn{width:45px;height:45px}
+.timer-note{font-size:12px;text-align:center;color:var(--muted);margin-top:13px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.score-card{padding:22px}
+.score-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:19px}
+.score-item{padding:15px 11px 14px;border-radius:13px;background:var(--teal-soft);color:var(--teal)}
+.score-item.coral{background:var(--coral-soft);color:var(--coral)}
+.score-label{font-size:12px;font-weight:600;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.score-label svg{width:15px;height:15px}
+.score-number{font-size:34px;font-weight:700;line-height:1.2;margin:9px 0}
+.score-number small{font-size:13px;font-weight:400;opacity:.7}
+.pips{display:flex;gap:5px}
+.pip{width:18px;height:5px;border-radius:4px;background:currentColor;opacity:.16}
+.pip.filled{opacity:1}
+.score-help{font-size:12px;color:var(--muted);margin-top:15px;line-height:1.8}
+.paper-card{background:transparent;border:1px dashed #d9d9e7;border-radius:17px;padding:19px 20px;display:flex;align-items:flex-start;gap:12px}
+.paper-card>svg{width:22px;height:22px;margin-top:2px;color:#a4a2b6;flex-shrink:0}
+.paper-card h3{font-size:14px;color:#68677d}
+.paper-card p{font-size:12px;color:#9291a1;margin-top:5px;line-height:1.8}
+.history{padding:0 24px}
+.history summary{padding:18px 0;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;list-style:none;gap:10px}
+.history summary::-webkit-details-marker{display:none}
+.history summary .summary-left{display:flex;align-items:center;gap:9px}
+.history summary svg{width:17px;height:17px;color:#9795aa}
+.history[open] .chevron{transform:rotate(180deg)}
+.history-table{width:100%;font-size:13px;border-collapse:collapse;color:var(--muted);margin-bottom:12px}
+.history-table th{text-align:left;font-weight:500;color:#9a99ac;font-size:12px}
+.history-table td,.history-table th{padding:11px 0;border-bottom:1px solid #f0f0f5}
+.history-bottom{display:flex;justify-content:flex-end;padding-bottom:13px}
+.empty-history{color:#9292a3;font-size:13px;padding:0 0 20px}
+footer{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#9c9baa;font-size:12px;margin:30px 0 25px}
+.footer-status{display:flex;gap:6px;align-items:center}
+.footer-status svg{width:13px;height:13px}
+.notice{border:1px solid #f1d9c0;background:#fff7ec;color:#8f6031;padding:13px 16px;border-radius:12px;font-size:13px;margin-bottom:18px}
+.result-form{margin-top:20px;display:grid;gap:18px}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{font-size:14px;font-weight:600;margin-bottom:9px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{position:relative;cursor:pointer}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:47px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--muted);transition:background .15s,border-color .15s}
+.choice input:checked+span{background:var(--purple-soft);border-color:#bdb0f2;color:var(--purple-dark)}
+.choice input:focus-visible+span{outline:3px solid #9989f1;outline-offset:3px}
+.public-code{background:#f7f6fd;border:1px solid #eeebfa;padding:14px 18px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.public-code strong{font-size:28px;font-weight:700;letter-spacing:9px;color:var(--purple)}
+.public-code .muted{font-size:12px}
+.result-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.settlement{background:#fff6ed;color:#966232;border:1px solid #f3e2ce;padding:13px 16px;font-size:13px;line-height:1.8;border-radius:12px;margin-top:18px}
+.welcome{min-height:calc(100svh - 185px);display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:65px;padding:40px 0 75px}
+.welcome h1{font-size:48px;font-weight:780;line-height:1.4;letter-spacing:-1.5px;margin:17px 0 20px}
+.welcome h1 em{font-style:normal;color:var(--purple)}
+.welcome-copy{font-size:16px;color:var(--muted);line-height:1.95;max-width:405px}
+.welcome-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:27px}
+.welcome-tags .tag{padding:6px 10px;font-size:12px;font-weight:500;background:white;color:#7e7b92;border:1px solid var(--line)}
+.welcome-art{display:flex;align-items:center;gap:10px;margin-top:38px;color:#a6a0c3}
+.art-card{width:43px;height:55px;border:1.5px solid #d7d1f1;border-radius:8px;background:#eeebfa;transform:rotate(-13deg);display:grid;place-items:center}
+.art-card:nth-child(2){transform:rotate(4deg);background:#e8f3ef;border-color:#cce4dc}
+.art-card:nth-child(3){transform:rotate(17deg);background:#fceee8;border-color:#f0d8cb}
+.art-card svg{width:19px;height:19px}
+.art-text{font-size:12px;color:#a09aaf;margin-left:13px}
+.setup-card{padding:32px;position:relative;overflow:hidden}
+.setup-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#8273e6,#67c3b0,#efad9c)}
+.setup-card h2{font-size:22px}
+.setup-card>.muted{margin-top:8px;line-height:1.8}
+.team-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:27px 0 25px}
+.team-option{padding:22px 12px;border:1px solid var(--line);border-radius:15px;background:#fafafd;text-align:center;position:relative;color:var(--ink);min-width:0}
+.team-option.selected{border-color:#a99aeb;background:var(--purple-soft);box-shadow:0 0 0 2px #6554d90b}
+.team-option[data-team="white"].selected{border-color:#77bdad;background:var(--teal-soft)}
+.team-symbol{margin:auto auto 12px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--purple);color:white}
+.team-option[data-team="white"] .team-symbol{background:white;color:var(--teal);box-shadow:inset 0 0 0 1px #c6e3db}
+.team-option strong{font-size:17px;display:block}
+.team-option small{font-size:12px;display:block;color:var(--muted);margin-top:3px}
+.setup-note{font-size:12px;color:#9996aa;margin-top:15px;text-align:center;line-height:1.8}
+.setup-divider{height:1px;background:var(--line);margin:25px 0 20px}
+.setup-steps{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px}
+.setup-steps svg{flex-shrink:0;color:#a19abf;margin-top:1px}
+dialog{width:min(500px,calc(100% - 32px));max-height:calc(100dvh - 40px);border:1px solid #e7e4f0;border-radius:24px;padding:0;color:var(--ink);background:white;box-shadow:0 25px 100px #201d4c30;overscroll-behavior:contain}
+dialog::backdrop{background:#23213d85;backdrop-filter:blur(7px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 25px 0}
+.dialog-head h2{font-size:17px}
+.dialog-body{padding:24px 28px 28px}
+.dialog-icon{width:58px;height:58px;background:var(--purple-soft);border-radius:18px;color:var(--purple);display:grid;place-items:center;margin:0 auto 20px}
+.dialog-icon svg{width:29px;height:29px}
+.dialog-title{text-align:center;font-size:25px;font-weight:750;line-height:1.5;margin-bottom:10px}
+.dialog-copy{color:var(--muted);font-size:14px;line-height:1.9;text-align:center}
+.dialog-actions{display:flex;gap:10px;justify-content:center;margin-top:25px}
+.dialog-actions .btn{flex:1}
+.secret-code{display:flex;justify-content:center;gap:13px;margin:26px 0}
+.secret-digit{background:var(--purple-soft);color:var(--purple);width:78px;height:96px;display:grid;place-items:center;font-size:51px;font-weight:700;border:1px solid #e0d9fa;border-radius:15px}
+.code-footnote{text-align:center;color:#9b96b0;font-size:12px;margin-top:15px}
+.rules-list{display:grid;gap:19px}
+.rules-list h3{font-size:15px;margin-bottom:5px}
+.rules-list p{font-size:14px;color:var(--muted);line-height:1.9}
+.rules-list .rule-banner{padding:13px 15px;background:var(--purple-soft);border-radius:12px;color:var(--purple-dark);font-size:13px;line-height:1.9}
+.rules-list ul{padding-left:20px;margin:7px 0;color:var(--muted);font-size:14px;line-height:1.9}
+.rule-link{font-size:12px;color:var(--purple);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:11px 19px;border-radius:12px;background:#302d4c;color:#fff;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 30px #201d4c20;z-index:20;text-align:center}
+@media(min-width:1400px){.wrap{max-width:1240px}.workspace{grid-template-columns:minmax(0,1fr) 330px}.word-tile{min-height:151px}.word-value{font-size:26px}}
+@media(max-width:960px){.wrap{padding:0 24px}.workspace{grid-template-columns:minmax(0,1fr) 270px;gap:18px}.main-column,.side-column{gap:18px}.words-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.word-tile{min-height:117px}.welcome{gap:30px}.welcome h1{font-size:38px}.setup-card{padding:25px}.card-head{padding:20px 20px 0}.words-body{padding:20px}.workflow{padding:22px}.timer-card,.score-card{padding:20px}.steps{gap:5px}.step{font-size:11px}}
+@media(max-width:720px){.wrap{padding:0 20px}header{height:82px}.brandmark{width:36px;height:36px;border-radius:11px}.brandmark svg{width:23px;height:23px}.brand-name{font-size:18px}.brand-caption{font-size:10px;letter-spacing:.5px}.header-actions{gap:7px}.header-actions .btn{padding:8px 11px;font-size:12px;min-height:38px;gap:5px}.header-actions .btn svg{width:16px;height:16px}.page-heading{margin:17px 0 23px;gap:12px}h1{font-size:25px}.lead{font-size:13px;margin-top:8px}.heading-title{margin-bottom:8px}.round-pill{padding:7px 12px;gap:7px;font-size:12px}.round-pill strong{font-size:18px}.workspace{display:flex;flex-direction:column;gap:18px}.main-column,.side-column{width:100%}.side-column{grid-template-columns:1fr 1fr;align-items:start}.paper-card{grid-column:1/-1}.timer-display{font-size:43px;letter-spacing:-2px;margin:17px 0 13px}.timer-card,.score-card{padding:18px}.timer-presets{gap:5px;margin-bottom:17px}.preset{padding:5px 9px}.timer-head h2,.score-card h2{font-size:15px}.timer-head svg{width:18px;height:18px}.score-columns{grid-template-columns:1fr;gap:9px;margin-top:15px}.score-item{padding:10px 12px;position:relative}.score-number{position:absolute;right:10px;top:12px;font-size:26px;margin:0}.score-number small{font-size:11px}.pips{margin-top:9px}.pip{width:15px;height:4px}.score-help{font-size:11px;margin-top:12px}.score-label{font-size:11px}.timer-buttons .btn{padding:10px;font-size:12px}.timer-buttons .icon-btn{width:40px;height:40px}.timer-buttons{gap:6px}.timer-note{font-size:11px;margin-top:10px}.paper-card{padding:15px 18px}.words-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.word-tile{min-height:120px;padding:10px 8px 13px}.word-value{font-size:20px;letter-spacing:0}.word-number{width:22px;height:22px;font-size:11px}.word-note{font-size:11px;margin-top:14px}.words-body{padding:18px 20px}.card-head{padding:19px 20px 0}h2{font-size:17px}.card-title{gap:8px}.card-title>svg{width:18px;height:18px}.btn.small{font-size:12px;padding:7px 10px;min-height:36px}.workflow{padding:22px}.steps{margin-bottom:22px}.step{font-size:12px}.action-title{font-size:21px}.action-copy{font-size:13px}.action-footer .btn{font-size:13px}.action-icon{width:42px;height:42px}.welcome{min-height:0;padding:26px 0 15px;grid-template-columns:1fr;gap:30px}.welcome h1{font-size:36px;letter-spacing:-1px;margin:14px 0 13px}.welcome-copy{font-size:14px;max-width:none}.welcome-tags{margin-top:19px}.welcome-art{display:none}.setup-card{padding:26px}.team-options{margin:22px 0}.team-option{padding:17px 10px}.setup-card h2{font-size:21px}.setup-divider{margin:22px 0 18px}footer{margin:25px 0 22px;font-size:11px;flex-wrap:wrap}.dialog-body{padding:22px}.dialog-head{padding:18px 20px 0}.dialog-title{font-size:23px}.secret-digit{width:70px;height:87px;font-size:44px}.dialog-copy{font-size:13px}.dialog-actions .btn{font-size:13px}.history{padding:0 20px}}
+@media(max-width:380px){.wrap{padding:0 14px}.brand-caption{display:none}.brand-name{font-size:16px}.brand{gap:8px}.header-actions .btn{padding:8px}.header-actions .btn svg{display:none}.words-grid{gap:6px}.word-tile{padding:8px 6px 12px;min-height:110px}.word-value{font-size:18px}.card-head,.words-body{padding-left:16px;padding-right:16px}.workflow{padding:18px}.step{font-size:11px}.step b{width:19px;height:19px}.side-column{gap:12px}.timer-card,.score-card{padding:14px}.preset{padding:5px 7px}.timer-buttons .btn{padding:9px 7px}.timer-buttons .icon-btn{width:36px}.timer-display{font-size:40px}.welcome h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{header,dialog,.word-value,.word-back,.public-code,.secret-code,.timer-card,.header-actions{display:none!important}body{background:white}.card{box-shadow:none}footer:after{content:"纸笔记录由玩家保管"}}
+
+@media(max-width:480px){
+.side-column{grid-template-columns:minmax(0,1fr)}
+.timer-card,.score-card{padding:21px}
+.timer-head h2,.score-card h2{font-size:17px}
+.timer-display{font-size:53px;margin:16px 0 13px}
+.timer-presets{gap:8px;margin-bottom:18px}
+.preset{padding:7px 17px;font-size:13px;white-space:nowrap}
+.timer-buttons .btn{font-size:14px;padding:11px 18px}
+.timer-buttons .icon-btn{width:45px;height:45px}
+.timer-note{font-size:12px;min-height:22px}
+.score-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.score-item{padding:14px 12px}
+.score-number{position:static;font-size:31px;margin:8px 0}
+.score-number small{font-size:12px}
+.score-label{font-size:12px}
+.score-help{font-size:12px}
+.pips{margin-top:0}
+.pip{width:18px;height:5px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-brand" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8 12)"/><path d="m15 4 3 1a2 2 0 0 1 1 2l-2 11M7 10h4M7 14h3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 5.1A12 12 0 0 1 12 5c6 0 10 7 10 7a21 21 0 0 1-3.1 3.7M6.2 6.2A23 23 0 0 0 2 12s4 7 10 7a12 12 0 0 0 5.8-1.6M10 10a3 3 0 0 0 4 4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="6" width="12" height="15" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v12M8 11h4M8 15h3"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9M15 4l5 5M9 17l4-1 8-8a2 2 0 0 0-3-3l-8 8-1 4Z"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 16a10 10 0 0 1 0-8M2 19a15 15 0 0 1 0-14M19 8a10 10 0 0 1 0 8M22 5a15 15 0 0 1 0 14"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-10-1v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1ZM12 5v15"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6M12 8v5l3 2"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1-1-10 6 6 0 0 1 11-1 5 5 0 0 1 1 11M9 14l2 2 4-4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2L12 3ZM12 9v4M12 16h.01"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header>
+<div class="brand"><div class="brandmark"><svg aria-hidden="true"><use href="#i-brand"/></svg></div><div><div class="brand-name">密语桌边</div><div class="brand-caption">DECRYPTO · 纸笔猜词助手</div></div></div>
+<nav class="header-actions" aria-label="游戏工具">
+<button class="btn ghost" data-action="rules"><svg aria-hidden="true"><use href="#i-book"/></svg>玩法速览</button>
+<button id="new-game-nav" class="btn ghost" data-action="new" hidden><svg aria-hidden="true"><use href="#i-plus"/></svg>新的一局</button>
+</nav>
+</header>
+<div id="storage-notice" class="notice" role="status" hidden></div>
+<main id="app"></main>
+<footer><span>好线索写在纸上，好默契留在桌边。</span><span class="footer-status" id="save-status"><svg aria-hidden="true"><use href="#i-shield"/></svg>离线可用 · 无需账号</span></footer>
+</div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div class="toast" role="status" id="toast" hidden></div>
+
+<script id="game-core">
+(function () {
+'use strict';
+const words = Object.freeze(Array.from(new Set((
+'太阳 月亮 星星 银河 流星 彩虹 闪电 雷声 暴雨 雪花 冰川 沙漠 绿洲 森林 草原 海洋 湖泊 河流 瀑布 火山 山峰 峡谷 岛屿 沙滩 洞穴 温泉 露水 雾气 台风 季节 春天 夏天 秋天 冬天 黄昏 黎明 深夜 影子 地平线 夕阳 潮汐 珊瑚 岩石 泥土 沙子 化石 宝石 黄金 钻石 水晶 琥珀 翡翠 珍珠 贝壳 松树 柳树 竹子 仙人掌 蘑菇 荷花 向日葵 玫瑰 蒲公英 梅花 樱花 枫叶 树根 种子 果实 苔藓 芦苇 麦田 棉花 花粉 花园 苹果 香蕉 西瓜 葡萄 桃子 草莓 柠檬 橘子 菠萝 樱桃 石榴 椰子 榴莲 蓝莓 山楂 核桃 花生 芝麻 瓜子 土豆 番茄 黄瓜 茄子 辣椒 南瓜 胡萝卜 洋葱 玉米 豌豆 菠菜 莲藕 冬瓜 白菜 生姜 大蒜 薄荷 甘蔗 茶叶 咖啡 可可 蜂蜜 牛奶 酸奶 奶酪 黄油 豆腐 鸡蛋 面包 饼干 蛋糕 巧克力 冰淇淋 糖果 棒棒糖 果冻 布丁 饺子 包子 馒头 面条 米饭 粥 火锅 烤肉 寿司 披萨 汉堡 薯条 沙拉 汤圆 月饼 粽子 春卷 油条 豆浆 爆米花 棉花糖 泡菜 果酱 酱油 食盐 砂糖 醋 胡椒 八角 肉桂 香肠 培根 牛排 烤鸭 龙虾 螃蟹 牡蛎 三文鱼 章鱼 海豚 鲸鱼 鲨鱼 海马 海星 水母 乌龟 鳄鱼 青蛙 蛇 蜥蜴 企鹅 北极熊 熊猫 老虎 狮子 豹子 大象 长颈鹿 斑马 犀牛 河马 骆驼 羊驼 袋鼠 树懒 考拉 猴子 狐狸 狼 兔子 松鼠 刺猬 蝙蝠 老鼠 猫 狗 马 牛 羊 猪 鸡 鸭 鹅 孔雀 天鹅 鸽子 麻雀 燕子 喜鹊 乌鸦 老鹰 猫头鹰 啄木鸟 鹦鹉 蝴蝶 蜜蜂 蚂蚁 蜘蛛 萤火虫 蚕 蜻蜓 蝉 蜗牛 蚯蚓 螳螂 甲虫 七星瓢虫 金鱼 锦鲤 泥鳅 帆船 轮船 潜水艇 航母 救生圈 船锚 灯塔 港口 桥梁 隧道 公路 铁路 火车 地铁 公交车 自行车 摩托车 汽车 出租车 救护车 消防车 警车 卡车 拖拉机 挖掘机 起重机 滑板 轮椅 飞机 直升机 热气球 降落伞 火箭 卫星 空间站 宇航员 望远镜 指南针 地图 地球仪 时钟 沙漏 日历 闹钟 秒表 天平 温度计 显微镜 放大镜 棱镜 磁铁 电池 灯泡 手电筒 电线 插座 开关 遥控器 电视 相机 手机 电脑 键盘 鼠标 耳机 音箱 麦克风 收音机 打印机 冰箱 洗衣机 空调 风扇 电梯 扫地机器人 吸尘器 微波炉 烤箱 电饭煲 水壶 热水瓶 碗 筷子 盘子 叉子 勺子 菜刀 锅 铲子 漏斗 杯子 吸管 奶瓶 牙刷 牙膏 毛巾 肥皂 镜子 梳子 剃须刀 吹风机 雨伞 雨衣 围巾 手套 帽子 袜子 鞋子 拖鞋 裙子 衬衫 毛衣 西装 领带 纽扣 拉链 口袋 眼镜 墨镜 手表 戒指 项链 耳环 背包 钱包 手提箱 钥匙 锁 铃铛 绳子 剪刀 胶水 胶带 针 线 毛线 风筝 气球 积木 拼图 魔方 陀螺 弹珠 扑克牌 骰子 象棋 围棋 麻将 骨牌 橡皮泥 木偶 玩偶 面具 画笔 颜料 画框 铅笔 钢笔 橡皮 尺子 圆规 订书机 笔记本 信封 邮票 明信片 书签 报纸 杂志 字典 日记 菜谱 小说 漫画 诗歌 故事 神话 谜语 笑话 秘密 梦境 记忆 灵感 运气 勇气 友情 约定 自由 时间 未来 历史 童年 生日 节日 礼物 奖杯 奖牌 冠军 比赛 裁判 起点 终点 跑道 足球 篮球 排球 网球 乒乓球 羽毛球 棒球 保龄球 高尔夫 台球 飞镖 射箭 击剑 拳击 摔跤 游泳 潜水 冲浪 滑雪 溜冰 登山 露营 钓鱼 骑马 瑜伽 舞蹈 魔术 杂技 马戏团 游乐园 摩天轮 过山车 旋转木马 滑梯 秋千 蹦床 沙堡 木马 城堡 宫殿 金字塔 迷宫 长城 塔楼 雕像 寺庙 教堂 钟楼 喷泉 广场 车站 机场 码头 邮局 银行 医院 药店 学校 教室 图书馆 博物馆 电影院 剧院 体育馆 动物园 水族馆 植物园 菜市场 超市 商场 餐厅 酒店 咖啡馆 面包店 理发店 花店 书店 工厂 农场 牧场 果园 矿井 仓库 阁楼 地下室 阳台 楼梯 屋顶 烟囱 壁炉 门窗 窗帘 沙发 椅子 桌子 书架 衣柜 床 枕头 被子 地毯 地板 墙壁 墙纸 蜡烛 台灯 吊灯 灯笼 烟花 鞭炮 对联 红包 剪纸 印章 卷轴 书法 水墨 刺绣 丝绸 陶瓷 玻璃 纸张 塑料 橡胶 木头 钢铁 青铜 螺丝 锤子 扳手 锯子 钳子 斧头 盔甲 盾牌 宝剑 弓箭 王冠 王子 公主 骑士 国王 皇后 侦探 警察 医生 护士 老师 厨师 画家 作家 记者 导演 演员 歌手 舞者 司机 园丁 农民 渔夫 消防员 邮递员 飞行员 科学家 工程师 运动员 海盗 船长 小丑 魔法师 机器人 外星人 恐龙 独角兽 美人鱼 天使 精灵 巨人 雪人 稻草人 木乃伊 吸血鬼 幽灵 龙 凤凰 麒麟 仙女 孙悟空 哪吒 变色龙 捕梦网 八音盒 留声机 黑胶唱片 钢琴 小提琴 大提琴 吉他 鼓 笛子 喇叭 古筝 琵琶 口琴 风铃 乐谱 音符 旋律 回声 合唱 掌声 舞台 幕布 聚光灯 胶片 胶卷 海报 门票 电影 音乐 油画 素描 雕塑 摄影 密码 信号 电波 雷达 天线 密室 线索 指纹 脚印 藏宝图 宝箱 保险箱 口令 暗号 实验 药水 昆虫标本 试管 烧杯 酒精 氧气 气泡 火焰 烟雾 灰烬 蒸汽 泡沫 羽毛 翅膀 尾巴 爪子 犄角 牙齿 心脏 骨骼 血液 呼吸 脉搏 手掌 指甲 眉毛 睫毛 眼泪 汗水 哈欠 喷嚏 体温 倒影 方向 距离 重量 速度 力量 平衡 温度 声音 颜色 形状 圆形 方形 三角形 螺旋 迷彩 条纹 斑点 漩涡 水滴 冰块 雪糕 烟斗 火柴 打火机 电钻 安全帽 反光镜 红绿灯 斑马线 路牌 自动售货机 收银台 购物车 电动车 缆车 扶梯 摇篮 婴儿车 医药箱 绷带 拐杖 听诊器 注射器 口罩 隐形眼镜 洗发水 香水 防晒霜 指甲油 唇膏 发卡 蝴蝶结 鞋带 衣架 洗衣粉 钢丝球 垃圾桶 扫帚 拖把 晾衣绳 蚊帐 电蚊拍 蚊香 捕鼠夹 鸟笼 鱼缸 狗窝 猫砂 口哨 指挥棒 接力棒 跳绳 哑铃 杠铃 护膝 球拍 球网 计分板 领奖台 打字机 算盘 计算器 信箱 电话亭 广播站 停车场 加油站 水坝 风车 水车 太阳能板 风力发电机 光盘 硬盘 充电宝 数据线 路由器 二维码 条形码 手印 泡泡糖 跳跳糖 跷跷板 捉迷藏 放大镜')
+.trim().split(/\s+/))));
+function randomInt(n) {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const values = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(values); } while (values[0] >= limit);
+    return values[0] % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function generateCode() { return shuffle([1, 2, 3, 4]).slice(0, 3); }
+function copy(s) { return JSON.parse(JSON.stringify(s)); }
+function requireThat(condition, message) { if (!condition) throw new Error(message); }
+function createGame(team) {
+  requireThat(['black', 'white'].includes(team), '请选择队伍');
+  return { version: 1, team: team, words: shuffle(words).slice(0, 4), round: 1, code: generateCode(), phase: 'prepare', history: [] };
+}
+function totals(s) {
+  return s.history.reduce(function (sum, h) {
+    sum.interception += Number(h.interception); sum.miscommunication += Number(h.miscommunication); return sum;
+  }, { interception: 0, miscommunication: 0 });
+}
+function beginClues(s) { requireThat(s.phase === 'prepare', '本轮已开始'); return Object.assign(copy(s), { phase: 'clues' }); }
+function reveal(s) { requireThat(s.phase === 'clues', '请先领取密码并完成猜测'); return Object.assign(copy(s), { phase: 'revealed' }); }
+function record(s, result) {
+  requireThat(s.phase === 'revealed', '请先揭晓密码，勿重复登记');
+  requireThat(result && typeof result.interception === 'boolean' && typeof result.miscommunication === 'boolean', '请完成两项选择');
+  requireThat(s.round > 1 || !result.interception, '第一轮不能截获');
+  const next = copy(s);
+  next.history.push({ round: s.round, code: s.code.slice(), interception: result.interception, miscommunication: result.miscommunication });
+  next.phase = 'between'; return next;
+}
+function needsSettlement(s) {
+  const score = totals(s);
+  return s.phase === 'between' && (s.round >= 8 || score.interception >= 2 || score.miscommunication >= 2);
+}
+function nextRound(s) {
+  requireThat(s.phase === 'between', '请先登记本轮结果');
+  requireThat(!needsSettlement(s), '请与对方完成整轮并核对结算');
+  return Object.assign(copy(s), { round: s.round + 1, code: generateCode(), phase: 'prepare' });
+}
+function undo(s) {
+  requireThat(s.history.length > 0, '暂无可撤销的登记');
+  const next = copy(s), last = next.history.pop();
+  return Object.assign(next, { round: last.round, code: last.code, phase: 'revealed' });
+}
+function validCode(code) { return Array.isArray(code) && code.length === 3 && new Set(code).size === 3 && code.every(function (n) { return Number.isInteger(n) && n >= 1 && n <= 4; }); }
+function restore(json) {
+  try {
+    const s = JSON.parse(json);
+    if (!s || s.version !== 1 || !['black', 'white'].includes(s.team) || !Number.isInteger(s.round) || s.round < 1 || s.round > 8) return null;
+    if (!['prepare', 'clues', 'revealed', 'between'].includes(s.phase) || !validCode(s.code)) return null;
+    if (!Array.isArray(s.words) || s.words.length !== 4 || new Set(s.words).size !== 4 || !s.words.every(function (w) { return words.includes(w); })) return null;
+    if (!Array.isArray(s.history) || s.history.length !== s.round - (s.phase === 'between' ? 0 : 1)) return null;
+    let intercepts = 0, failures = 0;
+    for (let i = 0; i < s.history.length; i++) {
+      const h = s.history[i];
+      if (!h || h.round !== i + 1 || !validCode(h.code) || typeof h.interception !== 'boolean' || typeof h.miscommunication !== 'boolean' || (i === 0 && h.interception)) return null;
+      if (intercepts >= 2 || failures >= 2) return null;
+      intercepts += Number(h.interception); failures += Number(h.miscommunication);
+    }
+    if (s.phase !== 'between' && (intercepts >= 2 || failures >= 2)) return null;
+    if (s.phase === 'between' && s.code.join('') !== s.history[s.history.length - 1].code.join('')) return null;
+    return { version: 1, team: s.team, words: s.words.slice(), round: s.round, code: s.code.slice(), phase: s.phase, history: s.history.map(function (h) { return { round: h.round, code: h.code.slice(), interception: h.interception, miscommunication: h.miscommunication }; }) };
+  } catch (_) { return null; }
+}
+globalThis.GameCore = Object.freeze({ words: words, createGame: createGame, generateCode: generateCode, beginClues: beginClues, reveal: reveal, record: record, nextRound: nextRound, undo: undo, totals: totals, needsSettlement: needsSettlement, restore: restore });
+})();
+</script>
+<script>
+(function () {
+'use strict';
+const Core = GameCore, KEY = 'miyu-table-v1';
+const app = document.getElementById('app'), modal = document.getElementById('modal');
+let state = null, chosenTeam = 'black', wordsVisible = false, answerVisible = false, privateOpen = false;
+let draft = { decode: null, intercept: null }, pendingAction = null, toastTimeout, storageOk = true;
+let duration = 30, remaining = 30, deadline = 0, running = false, timerAnnounced = false;
+const icon = function (name) { return '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
+const action = function (name, label, style, extra) { return '<button class="btn ' + (style || '') + '" data-action="' + name + '" ' + (extra || '') + '>' + label + '</button>'; };
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function notice(message) {
+  const el = document.getElementById('storage-notice');
+  el.textContent = message; el.hidden = !message;
+}
+function toast(message) {
+  const el = document.getElementById('toast'); el.textContent = message; el.hidden = false;
+  clearTimeout(toastTimeout); toastTimeout = setTimeout(function () { el.hidden = true; }, 3400);
+}
+function save() {
+  try {
+    if (state) localStorage.setItem(KEY, JSON.stringify(state)); else localStorage.removeItem(KEY);
+    storageOk = true; notice('');
+  } catch (_) {
+    storageOk = false; notice('浏览器未能保存进度。本局可以继续，但关闭或刷新可能丢失进度；请检查浏览器是否允许本地存储。');
+  }
+}
+try {
+  const saved = localStorage.getItem(KEY);
+  if (saved) {
+    state = Core.restore(saved);
+    if (!state) notice('上次存档无法读取，请重新开局。新的一局会替换损坏的存档。');
+  }
+} catch (_) { storageOk = false; notice('当前浏览器未开放本地存储。本局可以使用，关闭或刷新后可能无法恢复。'); }
+function statusFooter() {
+  document.getElementById('save-status').innerHTML = icon(storageOk ? 'shield' : 'alert') + (state ? (storageOk ? '进度保存在此设备' : '当前进度未能保存') : '离线可用 · 无需账号');
+}
+function renderHome() {
+  return '<section class="welcome"><div><div class="kicker">A LITTLE HELP, A LOT OF CHEMISTRY</div>' +
+    '<h1>把线索留在纸上。<br>把准备<em>交给这里。</em></h1>' +
+    '<p class="welcome-copy">几张纸，几支笔，一桌合拍的人。<br>发词、领码、计时和计分，剩下的交给你们的默契。</p>' +
+    '<div class="welcome-tags"><span class="tag">' + icon('shield') + '离线即玩</span><span class="tag">' + Core.words.length + ' 个中文词</span><span class="tag">手机 / 电脑</span></div>' +
+    '<div class="welcome-art" aria-hidden="true"><div class="art-card">' + icon('lock') + '</div><div class="art-card">' + icon('paper') + '</div><div class="art-card">' + icon('signal') + '</div><span class="art-text">一点联想，一点冒险，一点心照不宣。</span></div></div>' +
+    '<div class="card setup-card"><span class="tag">准备开局</span><h2 style="margin-top:14px">这台设备属于哪一队？</h2><p class="muted">两队各自打开本页面，选不同的队伍。<br>设备独立运行，回合进度由大家口头协调。</p>' +
+    '<div class="team-options" role="group" aria-label="选择本队">' + ['black', 'white'].map(function(t) {
+      return '<button class="team-option ' + (chosenTeam === t ? 'selected' : '') + '" data-action="team" data-team="' + t + '" aria-pressed="' + (chosenTeam === t) + '"><span class="team-symbol">' + icon(t === 'black' ? 'lock' : 'signal') + '</span><strong>' + (t === 'black' ? '黑队' : '白队') + '</strong><small>' + (t === 'black' ? 'BLACK TEAM' : 'WHITE TEAM') + '</small></button>';
+    }).join('') + '</div>' +
+    action('start', '抽取本队词牌，开始游戏', 'primary full') +
+    '<p class="setup-note">四个词整局固定，秘密只在主动查看时显示。</p><div class="setup-divider"></div><div class="setup-steps">' + icon('paper') + '<span>每队准备纸笔，用来记录提示、猜测，<br>以及按 1–4 号整理的历轮线索。</span></div></div></section>';
+}
+function renderWords() {
+  return '<section class="card"><div class="card-head"><div class="card-title">' + icon('cards') + '<h2>本队词牌</h2><span class="tag">私密</span></div>' +
+    action('words', icon(wordsVisible ? 'hide' : 'eye') + (wordsVisible ? '遮住词牌' : '查看词牌'), 'ghost small', 'aria-pressed="' + wordsVisible + '"') + '</div>' +
+    '<div class="words-body"><div class="words-grid">' + state.words.map(function(w, i) {
+      return '<div class="word-tile"><span class="word-number">' + (i + 1) + '</span>' + (wordsVisible ? '<span class="word-value" data-secret="word">' + escapeHtml(w) + '</span>' : '<span class="word-back" aria-label="关键词已遮住"><i></i><i></i><i></i></span>') + '</div>';
+    }).join('') + '</div><p class="word-note">' + icon('lock') + (wordsVisible ? '仅供本队查看 · 交接设备前请遮住' : '整局保持不变 · 确认对手看不到屏幕后再查看') + '</p></div></section>';
+}
+function steps() {
+  const current = state.phase === 'prepare' ? 0 : state.phase === 'clues' ? 1 : 2;
+  return '<div class="steps" aria-label="本轮流程">' + ['秘密领码', '线下猜测', '揭晓登记'].map(function(s, i) {
+    return (i ? '<span class="step-line"></span>' : '') + '<span class="step ' + (i === current ? 'active' : i < current ? 'done' : '') + '"><b>' + (i < current ? '✓' : i + 1) + '</b>' + s + '</span>';
+  }).join('') + '</div>';
+}
+function choiceGroup(name, legend, selected, yes, no) {
+  return '<fieldset><legend>' + legend + '</legend><div class="choice-row">' + [['yes', yes], ['no', no]].map(function(item) {
+    return '<label class="choice"><input type="radio" name="' + name + '" value="' + item[0] + '" ' + (selected === item[0] ? 'checked' : '') + ' required><span>' + item[1] + '</span></label>';
+  }).join('') + '</div></fieldset>';
+}
+function formReady() { return !!draft.decode && (state.round === 1 || !!draft.intercept); }
+function renderFlow() {
+  let body = '', isFinal = Core.needsSettlement(state);
+  if (state.phase === 'prepare') {
+    body = '<div class="action-icon">' + icon('lock') + '</div><h2 class="action-title">轮到出题人了</h2><p class="action-copy">把设备交给本轮出题人，秘密查看三位密码。<br>按数字顺序，为对应的三个关键词各想一个提示。</p><div class="action-footer">' +
+      action('code', icon('cards') + '领取本轮密码', 'primary') + '<span class="muted" style="font-size:12px">仅出题人查看</span></div><p class="safe-hint">' + icon('shield') + '查看密码时会自动遮住词牌。</p>';
+  } else if (state.phase === 'clues') {
+    body = '<div class="action-icon">' + icon('paper') + '</div><h2 class="action-title">把提示交给纸笔</h2><p class="action-copy">出题人依次读出三个提示，双方写下猜测。' +
+      (state.round === 1 ? '第一轮只解读本队密码，不尝试截获。' : '先由对手公布截获猜测，再由本队公布解读结果。') +
+      '</p><div class="action-footer">' + action('reveal-gate', icon('eye') + '双方已猜好，揭晓', 'primary') + action('code', '出题人重看密码', 'text') +
+      '</div><p class="safe-hint">' + icon('paper') + '请先写好双方猜测，再揭晓；提示说出后不能修改。</p>';
+  } else if (state.phase === 'revealed') {
+    body = '<h2 class="action-title">答案揭晓，核对一下</h2><p class="action-copy">密码的数字和顺序都相同才算正确。只登记本队结果，对方在自己的设备登记。</p>' +
+      '<div class="public-code"><div><span class="muted">本轮正确密码</span><br>' + (answerVisible ? '<strong data-secret="answer">' + state.code.join(' ') + '</strong>' : '<span class="muted">答案已遮住</span>') + '</div>' +
+      action('answer', icon(answerVisible ? 'hide' : 'eye') + (answerVisible ? '遮住' : '查看答案'), 'text small') + '</div>' +
+      '<form id="result-form" class="result-form">' + choiceGroup('decode', '本队解读自己的密码，结果是？', draft.decode, '解读正确', '沟通失误') +
+      (state.round > 1 ? choiceGroup('intercept', '本队猜测对方的密码，结果是？', draft.intercept, '截获成功', '未能截获') : '<div class="tag teal" style="justify-self:start">首轮不截获，不计截获标记</div>') +
+      '<button type="submit" id="record-button" class="btn primary" ' + (!formReady() ? 'disabled' : '') + '>登记本轮结果</button></form>';
+  } else {
+    const last = state.history[state.history.length - 1];
+    body = '<div class="action-icon" style="background:var(--teal-soft);color:var(--teal)">' + icon('check') + '</div><h2 class="action-title">' + (isFinal ? '该和对方核对结算了' : '这一轮，记好了') + '</h2><p class="action-copy">等对方也完成本轮，再一起' + (isFinal ? '核对双方标记，按规则决定结果。' : '进入下一轮，并更换出题人。') + '</p>' +
+      '<div class="result-chips"><span class="tag ' + (last.miscommunication ? 'coral' : 'teal') + '">' + (last.miscommunication ? '沟通失误 +1' : '本队解读正确') + '</span>' +
+      (state.round > 1 ? '<span class="tag ' + (last.interception ? 'teal' : '') + '">' + (last.interception ? '截获成功 +1' : '本队未能截获') + '</span>' : '<span class="tag">首轮不截获</span>') + '</div>' +
+      (isFinal ? '<div class="settlement">本机已达到结算条件。请完成双方的整轮行动；双方同时达标时，需要比较净标记，不能仅凭本机结果判胜。</div>' : '') +
+      '<div class="action-footer">' + action(isFinal ? 'settlement' : 'next', isFinal ? '查看结算说明' : '双方就绪，下一轮', 'primary') + action('undo', '登记有误？撤销', 'text') + '</div>';
+  }
+  return '<section class="card workflow">' + steps() + body + '</section>';
+}
+function renderHistory() {
+  return '<details class="card history"><summary><span class="summary-left">' + icon('history') + '本队登记记录 <span class="tag">' + state.history.length + ' 轮</span></span><span class="chevron">' + icon('chevron') + '</span></summary>' +
+    (state.history.length ? '<table class="history-table"><thead><tr><th scope="col">轮次</th><th scope="col">本队解读</th><th scope="col">本队截获</th></tr></thead><tbody>' +
+      state.history.map(function(h) { return '<tr><td>第 ' + h.round + ' 轮</td><td>' + (h.miscommunication ? '失误 +1' : '正确') + '</td><td>' + (h.round === 1 ? '首轮不截获' : h.interception ? '成功 +1' : '未截获') + '</td></tr>'; }).join('') +
+      '</tbody></table><div class="history-bottom">' + action('undo', '撤销最近一次登记', 'text small') + '</div>' :
+      '<p class="empty-history">还没有登记记录。提示和推理请留在纸上。</p>') + '</details>';
+}
+function renderTimer() {
+  return '<section class="card timer-card" aria-label="可选计时器"><div class="timer-head"><h2>给灵感一点时间</h2>' + icon('clock') + '</div>' +
+    '<div class="timer-display" id="timer-display" aria-label="剩余时间">00:30</div><div class="timer-presets" role="group" aria-label="计时时长">' +
+    [30,60,90].map(function(n) { return '<button class="preset ' + (duration === n ? 'selected' : '') + '" data-action="duration" data-seconds="' + n + '" aria-pressed="' + (duration === n) + '">' + n + ' 秒</button>'; }).join('') + '</div>' +
+    '<div class="timer-buttons">' + action('timer', icon('clock') + '开始计时', 'secondary', 'id="timer-button"') + '<button class="icon-btn" data-action="timer-reset" aria-label="重置计时器">' + icon('reset') + '</button></div>' +
+    '<p class="timer-note" id="timer-note" role="status">任一队准备好后，可手动开启。<br>到时只提醒，不自动推进。</p></section>';
+}
+function renderScores() {
+  const score = Core.totals(state);
+  return '<section class="card score-card"><h2>本队标记</h2><div class="score-columns">' +
+    [['interception', '截获成功', 'signal', ''], ['miscommunication', '沟通失误', 'alert', 'coral']].map(function(item) {
+      return '<div class="score-item ' + item[3] + '"><div class="score-label">' + icon(item[2]) + item[1] + '</div><div class="score-number">' + score[item[0]] + '<small> / 2</small></div><div class="pips" aria-hidden="true"><span class="pip ' + (score[item[0]] >= 1 ? 'filled' : '') + '"></span><span class="pip ' + (score[item[0]] >= 2 ? 'filled' : '') + '"></span></div></div>';
+    }).join('') + '</div><p class="score-help">两次截获或两次失误触发结算。<br>双方完成整轮后，再核对胜负。</p></section>';
+}
+function render() {
+  document.getElementById('new-game-nav').hidden = !state;
+  if (!state) app.innerHTML = renderHome();
+  else {
+    app.innerHTML = '<div class="page-heading"><div><div class="heading-title"><span class="tag ' + (state.team === 'white' ? 'teal' : '') + '">' + (state.team === 'black' ? '黑队' : '白队') + '</span><span class="kicker" style="letter-spacing:1.5px">YOUR SIDE OF THE TABLE</span></div>' +
+      '<h1>' + (Core.needsSettlement(state) ? '一局的精彩，留给桌边。' : '第 ' + String(state.round).padStart(2,'0') + ' 轮，开始传讯。') + '</h1><p class="lead">提示记在纸上，秘密留在本队。</p></div><div class="round-pill"><span>轮次</span><strong>' + String(state.round).padStart(2,'0') + '</strong><span>/ 08</span></div></div>' +
+      '<div class="workspace"><div class="main-column">' + renderWords() + renderFlow() + renderHistory() + '</div><aside class="side-column">' +
+      renderTimer() + renderScores() + '<div class="paper-card">' + icon('paper') + '<div><h3>纸笔才是主角</h3><p>每轮记下三个提示与双方猜测，<br>揭晓后，按 1–4 号整理线索。</p></div></div></aside></div>';
+  }
+  statusFooter(); updateTimer();
+}
+function closeModal() {
+  if (modal.open) modal.close();
+  modal.innerHTML = ''; privateOpen = false; pendingAction = null;
+}
+function openModal(title, body, isPrivate) {
+  closeModal();
+  wordsVisible = false; answerVisible = false; render();
+  privateOpen = !!isPrivate;
+  modal.innerHTML = '<div class="dialog-head"><h2 id="modal-title">' + title + '</h2><button class="icon-btn" data-action="close" aria-label="关闭弹窗">' + icon('close') + '</button></div><div class="dialog-body">' + body + '</div>';
+  modal.showModal();
+}
+function confirmDialog(title, copy, label, callback, dangerous) {
+  openModal(title, '<div class="dialog-icon">' + icon(dangerous ? 'reset' : 'shield') + '</div><h3 class="dialog-title">' + title + '</h3><p class="dialog-copy">' + copy +
+    '</p><div class="dialog-actions">' + action('close', '再等等', 'ghost') + action('confirm', label, dangerous ? 'danger' : 'primary') + '</div>', false);
+  pendingAction = callback;
+}
+function showCodeGate() {
+  openModal('出题人专属', '<div class="dialog-icon">' + icon('lock') + '</div><h3 class="dialog-title">先把屏幕转向自己</h3><p class="dialog-copy">本轮密码只能由出题人查看。<br>确认队友和对手都看不到屏幕，再继续。</p><div class="dialog-actions">' +
+    action('close', '暂不查看', 'ghost') + action('code-show', '我是出题人，查看', 'primary') + '</div>', false);
+}
+function showCode() {
+  const body = '<p class="dialog-copy">第 ' + state.round + ' 轮 · 按顺序描述对应关键词</p><div class="secret-code" data-secret="code">' +
+    state.code.map(function(n) { return '<span class="secret-digit">' + n + '</span>'; }).join('') + '</div><p class="dialog-copy">请记住数字与顺序，把三个提示写在纸上。<br>隐藏密码后，才把设备交给队友。</p><div class="dialog-actions">' +
+    action('code-done', icon('hide') + (state.phase === 'prepare' ? '记住了，隐藏并开始描述' : '隐藏密码，继续猜测'), 'primary') + '</div><p class="code-footnote">本轮密码已固定，重新查看不会换码。</p>';
+  openModal('本轮秘密密码', body, true);
+}
+function showRules() {
+  openModal('玩法速览', '<div class="rules-list"><div class="rule-banner">适用于 4–8 人标准双队玩法。两队各开一份页面，只管理本队信息，纸笔负责记录。</div>' +
+    '<section><h3>开局与词牌</h3><p>每队四个关键词对应 1–4，整局固定，只让本队看到。出题人每轮轮换；查看密码时，队友也要回避。</p></section>' +
+    '<section><h3>每轮怎么进行</h3><p>双方出题人各看三位密码，并准备三个提示。白队先读提示，双方写猜测：对手先宣布截获猜测，本队再宣布解读；揭晓并登记。再由黑队完成同样流程。第一轮双方都不尝试截获。</p></section>' +
+    '<section><h3>提示的边界</h3><p>提示必须关联词义，不能用字形、字数、谐音或编号暗示；不能直接说出任一关键词或其翻译；不能使用仅少数玩家知道的私人信息。同一提示整局不能重复，说出后不能修改；给本队的提示也必须让对手听到。</p></section>' +
+    '<section><h3>标记怎么记</h3><p>本队猜错自己的密码，本队加一次沟通失误；本队完整猜中对方密码，本队加一次截获。截获猜错没有惩罚，解读正确没有奖励。两种标记可能同轮同时增加。</p></section>' +
+    '<section><h3>什么时候结束</h3><p>必须先完成双方的整轮行动。两次截获获胜，两次沟通失误失败，最多八轮。同时触发条件，或八轮仍未分胜负时，先比较“截获数 − 失误数”；若仍平局，双方各猜对手四个关键词，猜中更多者胜；再平则共同获胜。</p></section>' +
+    '<section><h3>计时与设备</h3><p>计时器手动开启，到时只提醒。词牌与密码会在切换窗口或交接时遮住；刷新保留游戏进度，秘密默认隐藏。两队需口头协调轮次。</p></section>' +
+    '<a class="rule-link" href="https://www.scorpionmasque.com/en/decrypto" target="_blank" rel="noopener noreferrer">查看发行方规则与资料（需联网）</a></div>');
+}
+function showSettlement() {
+  const score = Core.totals(state);
+  openModal('整轮结束后，双方核对', '<div class="dialog-icon">' + icon('signal') + '</div><h3 class="dialog-title">先听听对方的结果</h3><p class="dialog-copy">本队：截获 ' + score.interception + ' 次，失误 ' + score.miscommunication + ' 次<br>本队净标记：<strong>' + (score.interception - score.miscommunication) + '</strong></p>' +
+    '<div class="rules-list" style="margin-top:22px"><section><h3>双方都完成这一轮了吗？</h3><p>即使一方先达到条件，也要让另一方完成行动。两次截获获胜，两次失误失败。</p></section>' +
+    '<section><h3>同时达标，或已满八轮</h3><p>比较双方“截获数 − 失误数”，高者胜。仍平局则双方各猜对手的四个关键词，猜中更多者胜；再平则共同获胜。双方都写好答案后，再展示词牌核对。</p></section></div>' +
+    '<div class="dialog-actions">' + action('close', '知道了，回到桌边', 'primary') + '</div>');
+}
+function maskSecrets() {
+  const changed = wordsVisible || answerVisible;
+  wordsVisible = false; answerVisible = false;
+  if (privateOpen) closeModal();
+  if (changed) render();
+}
+function setState(next) { state = next; wordsVisible = false; answerVisible = false; draft = { decode: null, intercept: null }; save(); render(); }
+function resetTimer() { running = false; deadline = 0; remaining = duration; timerAnnounced = false; updateTimer(); }
+function updateTimer() {
+  if (running) {
+    remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    if (remaining === 0) {
+      running = false; timerAnnounced = true;
+      try { if (navigator.vibrate) navigator.vibrate([100,70,100]); } catch (_) {}
+    }
+  }
+  const display = document.getElementById('timer-display');
+  if (!display) return;
+  display.textContent = String(Math.floor(remaining / 60)).padStart(2,'0') + ':' + String(remaining % 60).padStart(2,'0');
+  display.classList.toggle('elapsed', remaining === 0);
+  const button = document.getElementById('timer-button');
+  button.innerHTML = icon('clock') + (running ? '暂停计时' : remaining === 0 ? '再计一次' : remaining < duration ? '继续计时' : '开始计时');
+  const note = document.getElementById('timer-note');
+  const message = timerAnnounced ? '时间到，请按桌上约定继续。' : running ? '正在计时，到时只提醒。' : remaining < duration ? '已暂停，准备好后继续。' : '任一队准备好后，可手动开启。';
+  if (note.textContent !== message) note.textContent = message;
+}
+function toggleTimer() {
+  if (running) { remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); running = false; }
+  else { if (remaining <= 0) remaining = duration; timerAnnounced = false; deadline = Date.now() + remaining * 1000; running = true; }
+  updateTimer();
+}
+document.addEventListener('click', function(event) {
+  const button = event.target.closest('[data-action]');
+  if (!button || button.disabled) return;
+  const name = button.dataset.action;
+  try {
+    if (name === 'rules') { showRules(); return; }
+    if (name === 'close') { closeModal(); return; }
+    if (name === 'confirm') { const fn = pendingAction; closeModal(); if (fn) fn(); return; }
+    if (name === 'team') { chosenTeam = button.dataset.team; render(); return; }
+    if (name === 'start') { resetTimer(); setState(Core.createGame(chosenTeam)); return; }
+    if (name === 'new') {
+      confirmDialog('开始新的一局？', '当前游戏和本队登记记录将被替换。<br>确认后重新选择队伍、抽取词牌。', '确认重新开局', function() { resetTimer(); setState(null); }, true); return;
+    }
+    if (!state) return;
+    if (name === 'words') {
+      closeModal(); answerVisible = false; wordsVisible = !wordsVisible; render(); return;
+    }
+    if (name === 'code') { showCodeGate(); return; }
+    if (name === 'code-show') { showCode(); return; }
+    if (name === 'code-done') {
+      closeModal();
+      if (state.phase === 'prepare') setState(Core.beginClues(state)); else render();
+      return;
+    }
+    if (name === 'reveal-gate') {
+      confirmDialog('双方都写好猜测了吗？', '先锁定纸上的猜测，再公开密码。<br>揭晓后进入本队结果登记。', '确认，揭晓密码', function () {
+        state = Core.reveal(state); wordsVisible = false; answerVisible = true; save(); resetTimer(); render();
+      }); return;
+    }
+    if (name === 'answer') { wordsVisible = false; answerVisible = !answerVisible; render(); return; }
+    if (name === 'next') { resetTimer(); setState(Core.nextRound(state)); toast('进入第 ' + state.round + ' 轮，请更换出题人'); return; }
+    if (name === 'undo') {
+      const last = state.history[state.history.length - 1];
+      if (!last) return;
+      confirmDialog('撤销最近一次登记？', '回到第 ' + last.round + ' 轮重新登记。<br>当前尚未完成的下一轮也会撤回，词牌保持不变。', '撤销并重新登记', function() { resetTimer(); setState(Core.undo(state)); toast('已撤销，可重新登记结果'); }); return;
+    }
+    if (name === 'settlement') { showSettlement(); return; }
+    if (name === 'duration') {
+      duration = Number(button.dataset.seconds); resetTimer();
+      document.querySelectorAll('.preset').forEach(function(el) { const selected = Number(el.dataset.seconds) === duration; el.classList.toggle('selected', selected); el.setAttribute('aria-pressed', selected); }); return;
+    }
+    if (name === 'timer') { toggleTimer(); return; }
+    if (name === 'timer-reset') { resetTimer(); return; }
+  } catch (error) { toast(error.message || '操作未完成，请重试'); }
+});
+document.addEventListener('change', function(event) {
+  if (event.target.name === 'decode') draft.decode = event.target.value;
+  if (event.target.name === 'intercept') draft.intercept = event.target.value;
+  const submit = document.getElementById('record-button');
+  if (submit) submit.disabled = !formReady();
+});
+document.addEventListener('submit', function(event) {
+  if (event.target.id !== 'result-form') return;
+  event.preventDefault();
+  if (!formReady()) return;
+  try {
+    setState(Core.record(state, { miscommunication: draft.decode === 'no', interception: state.round > 1 && draft.intercept === 'yes' }));
+    resetTimer(); toast('本轮已登记，等对方完成后再继续');
+  } catch (error) { toast(error.message); }
+});
+modal.addEventListener('cancel', function(event) { event.preventDefault(); closeModal(); });
+modal.addEventListener('click', function(event) { if (event.target === modal) { const rect = modal.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeModal(); } });
+document.addEventListener('keydown', function(event) { if (event.key === 'Escape') { maskSecrets(); closeModal(); } });
+window.addEventListener('blur', maskSecrets);
+window.addEventListener('pagehide', maskSecrets);
+window.addEventListener('pageshow', maskSecrets);
+document.addEventListener('visibilitychange', function() { if (document.hidden) maskSecrets(); else updateTimer(); });
+setInterval(updateTimer, 250);
+render();
+})();
+</script>
+</body>
+</html>
